@@ -20,7 +20,17 @@ function handleSubmit(params) {
   var prepared = prepareSubmitContext_(params);
   var siteCode = prepared.siteCode;
   var validated = prepared.validated;
-  var submissionId = String(params.submissionId || '').trim() || Utilities.getUuid();
+  var incomingId = String(params.submissionId || '').trim();
+  /**
+   * 첫 접수(Netlify가 방금 만든 ID, 또는 ID 없이 진입)는 조회 없이 적재.
+   * 같은 ID가 다시 들어올 때만 맨 아래 최근 행을 본다.
+   */
+  var firstSubmit =
+    params.firstSubmit === true ||
+    params.firstSubmit === 'true' ||
+    !incomingId;
+  if (params.firstSubmit !== undefined) delete params.firstSubmit;
+  var submissionId = incomingId || Utilities.getUuid();
   var submittedAt = params.submittedAt ? new Date(params.submittedAt) : new Date();
   if (isNaN(submittedAt.getTime())) submittedAt = new Date();
   var elapsed = computeElapsedSeconds_(params);
@@ -29,7 +39,9 @@ function handleSubmit(params) {
    * 재시도 idempotent — 이미 검수중/최종 상태면 토큰 재검증·행 추가 없이 반환.
    * (재시도가 토큰차단 행을 쌓으면 postProcess 가 최신 상태만 보고 스킵되던 버그 방지)
    */
-  var existingStatus = getVerificationLogStatusBySubmissionId_(submissionId);
+  var existingStatus = firstSubmit
+    ? ''
+    : getRecentVerificationLogStatusBySubmissionId_(submissionId);
   if (existingStatus === VERIFICATION_STATUS_PENDING || existingStatus === '검수중') {
     writeLog_('SUBMIT_IDEMPOTENT', siteCode, '접수ID=' + submissionId + ', 기존=검수중');
     return {

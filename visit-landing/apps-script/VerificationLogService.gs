@@ -88,6 +88,21 @@ function getVerificationLogStatusBySubmissionId_(submissionId) {
   return info.status || '';
 }
 
+/**
+ * 같은 접수ID 재시도 전용. _검증로그 맨 아래 N행만 본다.
+ * 첫 접수는 호출하지 않는다 — ID는 그 요청에서 방금 만든 값이다.
+ */
+function getRecentVerificationLogStatusBySubmissionId_(submissionId) {
+  var rows =
+    (typeof SUBMIT_VALIDATION_CONFIG !== 'undefined' &&
+      Number(SUBMIT_VALIDATION_CONFIG.VALIDATION_RECENT_LOG_ROWS)) ||
+    200;
+  var info = getVerificationLogStatusInfoBySubmissionId_(submissionId, {
+    recentRows: rows
+  });
+  return info.status || '';
+}
+
 /** 같은 submissionId 행들 중 raw_payload 가 있는 첫 값 */
 function findRawPayloadBySubmissionId_(values, idCol, payloadCol, submissionId) {
   if (payloadCol === undefined || idCol === undefined) return '';
@@ -100,7 +115,7 @@ function findRawPayloadBySubmissionId_(values, idCol, payloadCol, submissionId) 
   return '';
 }
 
-function getVerificationLogStatusInfoBySubmissionId_(submissionId) {
+function getVerificationLogStatusInfoBySubmissionId_(submissionId, options) {
   var id = String(submissionId || '').trim();
   if (!id) return { status: '', rowIndex: -1 };
   ensureVerificationLogSheet_();
@@ -115,8 +130,15 @@ function getVerificationLogStatusInfoBySubmissionId_(submissionId) {
   var lastRow = sheet.getLastRow();
   if (lastRow < 2) return { status: '', rowIndex: -1 };
 
+  var recentRows = options && Number(options.recentRows);
+  var startRow = 2;
+  if (recentRows > 0) {
+    startRow = Math.max(2, lastRow - recentRows + 1);
+  }
+
   var width = Math.max(idCol, statusCol) + 1;
-  var values = sheet.getRange(2, 1, lastRow, width).getValues();
+  var numRows = lastRow - startRow + 1;
+  var values = sheet.getRange(startRow, 1, numRows, width).getValues();
   var pendingRow = -1;
   var pendingStatus = '';
   var latestRow = -1;
@@ -125,7 +147,7 @@ function getVerificationLogStatusInfoBySubmissionId_(submissionId) {
   for (var i = values.length - 1; i >= 0; i--) {
     if (String(values[i][idCol] || '').trim() !== id) continue;
     var st = String(values[i][statusCol] || '').trim();
-    var rowIndex = i + 2;
+    var rowIndex = startRow + i;
     if (latestRow < 0) {
       latestRow = rowIndex;
       latestStatus = st;

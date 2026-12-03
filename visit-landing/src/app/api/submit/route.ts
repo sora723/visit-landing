@@ -360,9 +360,10 @@ export async function POST(request: NextRequest) {
   }
 
   const clientIp = getClientIp(request);
-  /** 재시도 시 동일 submissionId 유지 */
-  const submissionId =
-    String(body.submissionId ?? "").trim() || randomUUID();
+  /** 재시도만 클라이언트가 같은 submissionId 를 보낸다. 첫 접수는 여기서 만든다. */
+  const clientSubmissionId = String(body.submissionId ?? "").trim();
+  const isFirstSubmit = !clientSubmissionId;
+  const submissionId = clientSubmissionId || randomUUID();
   const submittedAt =
     String(body.submittedAt ?? "").trim() || new Date().toISOString();
   const earlyGate = resolveEarlyGate(body, siteCode);
@@ -419,7 +420,7 @@ export async function POST(request: NextRequest) {
   try {
     gasJson = await postAppsScript(
       appsScriptUrl,
-      payload,
+      { ...payload, firstSubmit: isFirstSubmit },
       APPS_SCRIPT_VERIFY_LOG_TIMEOUT_MS
     );
   } catch (err) {
