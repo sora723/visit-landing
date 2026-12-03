@@ -114,11 +114,14 @@ function ensureSheetColumnsAfter_(sheetName, anchorAliases, columnHeaders) {
     if (lastHeader) anchor = lastHeader;
   }
 
+  var missing = [];
   for (var i = 0; i < columnHeaders.length; i++) {
-    var header = columnHeaders[i];
-    map = getHeaderIndexMap_(sheet);
-    if (map[header] !== undefined) continue;
+    if (map[columnHeaders[i]] === undefined) missing.push(columnHeaders[i]);
+  }
 
+  /** 칸이 다 있으면 헤더 재조회 없음. 삽입 직후에만 위치를 다시 읽는다. */
+  for (var j = 0; j < missing.length; j++) {
+    var header = missing[j];
     if (anchor && map[anchor] !== undefined) {
       var afterCol = map[anchor];
       sheet.insertColumnAfter(afterCol + 1);
@@ -132,6 +135,7 @@ function ensureSheetColumnsAfter_(sheetName, anchorAliases, columnHeaders) {
     anchor = header;
     added.push(header);
     writeLog_('COLUMN_ADD', '', sheetName + '.' + header + ' 컬럼 추가');
+    map = getHeaderIndexMap_(sheet);
   }
 
   return {

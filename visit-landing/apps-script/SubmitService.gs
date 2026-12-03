@@ -108,12 +108,10 @@ function handleSubmit(params) {
     })
   );
 
-  writeLog_(
-    needsPostProcess ? 'SUBMIT_LOGGED' : 'SUBMIT_BLOCKED_EARLY',
-    siteCode,
-    '접수ID=' + submissionId + ', 상태=' + (earlyStatus || VERIFICATION_STATUS_PENDING)
-  );
-
+  /**
+   * 적재가 끝나면 바로 성공 응답.
+   * 시스템로그는 응답을 막지 않도록 postProcess 쪽에서 남긴다.
+   */
   return {
     submissionId: submissionId,
     submittedAt: submittedAt.toISOString(),
@@ -196,6 +194,20 @@ function handleSubmitPostProcess(params) {
   if (!submissionId) {
     throw createAppError_('VALIDATION_ERROR', 'submissionId는 필수입니다');
   }
+
+  /** 성공 응답 이후에 남긴다. 재시도 postProcess 에서는 한 번만. */
+  try {
+    var loggedKey = 'slog:' + submissionId;
+    var logCache = CacheService.getScriptCache();
+    if (!logCache.get(loggedKey)) {
+      logCache.put(loggedKey, '1', 21600);
+      writeLog_(
+        'SUBMIT_LOGGED',
+        normalizeSiteCode_(params.siteCode) || '',
+        '접수ID=' + submissionId + ', 상태=검수중'
+      );
+    }
+  } catch (logErr) {}
 
   /** 수기 전달 등으로 제외된 접수는 알림·접수관리 자동 처리 안 함 */
   if (
@@ -522,9 +534,7 @@ function prepareSubmitContext_(params) {
   }
 
   var formType = getField_(siteRow, '폼타입') || 'simple';
-  var contentRow = findContentBySiteCode_(siteCode);
-  var ext = contentRow ? parseExtendedData_(contentRow) : null;
-  /** 생년월일 노출(birthDateEnabled)과 무관 — 항상 선택 */
+  /** 생년월일은 항상 선택. 콘텐츠관리 시트는 접수에 쓰지 않는다. */
   var validated = validateSubmitParams_(params, formType, {
     requireBirthDate: false
   });
