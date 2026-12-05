@@ -74,15 +74,17 @@ export function normalizeSmartlogConversionMode(
 }
 
 export function smartlogScriptSrc(): string {
-  return "https://cdn.smlog.co.kr/core/smart_renew.js";
+  /** 공식 스니펫과 동일 — 프로토콜 상대 URL */
+  return "//cdn.smlog.co.kr/core/smart_renew.js";
 }
 
 export function smartlogNoscriptSrc(ids: SmartlogIds): string {
-  return `https://${ids.server}.smlog.co.kr/smart_bda?_account=${encodeURIComponent(ids.accountNumeric)}`;
+  return `//${ids.server}.smlog.co.kr/smart_bda?_account=${encodeURIComponent(ids.accountNumeric)}`;
 }
 
 export function smartlogBaseInline(ids: SmartlogIds): string {
-  return `var hpt_info={'_account':'${ids.account}','_server':'${ids.server}'};`;
+  /** 공식 스니펫 공백 형식 유지 (설치 인식 문자열 매칭) */
+  return `var hpt_info={'_account':'${ids.account}', '_server':'${ids.server}'};`;
 }
 
 export function smartlogTraceInline(

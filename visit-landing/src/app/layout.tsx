@@ -98,13 +98,13 @@ export default async function RootLayout({
         {googleAdsId ? (
           <GoogleAdsBaseScripts conversionId={googleAdsId} />
         ) : null}
+        {children}
         {smartlog ? (
           <SmartlogBaseScripts
             account={smartlog.smartlogAccount}
             server={smartlog.smartlogServer}
           />
         ) : null}
-        {children}
       </body>
     </html>
   );

@@ -21,7 +21,7 @@ type Props = {
 
 /**
  * Smartlog 전환 — hpt_info + hpt_trace_info 설정 후 smart_renew 재로드.
- * (트레이스는 라이브러리 로드 전에 잡혀야 함)
+ * /complete 클라이언트 전환용(claim 후). 베이스 설치 검수는 SmartlogBaseScripts(SSR).
  */
 export function SmartlogConversionScripts({
   account,
