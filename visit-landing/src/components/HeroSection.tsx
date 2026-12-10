@@ -230,7 +230,7 @@ export function HeroSection() {
           {showBenefitsCta ? (
             <>
               <h1
-                className="font-paperlogy text-[clamp(28px,8vw,44px)] font-bold leading-tight tracking-wide"
+                className="font-paperlogy whitespace-pre-line text-[clamp(28px,8vw,44px)] font-bold leading-tight tracking-wide"
                 style={{ color: "var(--color-hero-title)" }}
               >
                 {headline}
@@ -266,7 +266,7 @@ export function HeroSection() {
         {showBenefitsCta ? (
           <>
             <h1
-              className="font-paperlogy text-[clamp(36px,6.5vw,72px)] font-bold leading-tight tracking-wide"
+              className="font-paperlogy whitespace-pre-line text-[clamp(36px,6.5vw,72px)] font-bold leading-tight tracking-wide"
               style={{ color: "var(--color-hero-title)" }}
             >
               {headline}
